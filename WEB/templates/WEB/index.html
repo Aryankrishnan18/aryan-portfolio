@@ -1,0 +1,967 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ profile.name }} | Chemistry BS-MS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b0b0d;
+            background-image: 
+                radial-gradient(circle at 12% 10%, rgba(57, 255, 20, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 88% 45%, rgba(255, 30, 66, 0.08) 0%, transparent 45%);
+            color: #e4e4e7;
+            min-height: 100vh;
+            border-top: 4px solid #39ff14;
+            padding: 56px 24px 64px;
+        }
+
+        .content {
+            max-width: 820px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .welcome-tag {
+            display: inline-block;
+            font-size: 12.5px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.8px;
+            color: #39ff14;
+            background-color: rgba(57, 255, 20, 0.08);
+            border: 1px solid rgba(57, 255, 20, 0.35);
+            padding: 6px 14px;
+            border-radius: 999px;
+            margin-bottom: 24px;
+            text-shadow: 0 0 8px rgba(57, 255, 20, 0.4);
+        }
+
+        /* Name + Contact on Left, Photo on Right */
+        .hero-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 32px;
+            margin-bottom: 24px;
+        }
+
+        .hero-info {
+            flex: 1;
+        }
+
+        .photo-wrapper {
+            flex-shrink: 0;
+            width: 150px;
+            height: 175px;
+            border-radius: 14px;
+            padding: 4px;
+            background: linear-gradient(145deg, #39ff14, #ff1e42);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+        }
+
+        .profile-photo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            border-radius: 11px;
+            display: block;
+            background-color: #16161a;
+        }
+
+        .name {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 50px;
+            font-style: italic;
+            color: #ffffff;
+            margin-bottom: 12px;
+            line-height: 1.15;
+        }
+
+        .meta-info {
+            font-size: 14.5px;
+            color: #a1a1aa;
+            line-height: 1.8;
+        }
+
+        .meta-info a {
+            color: #39ff14;
+            text-decoration: none;
+            transition: opacity 0.2s;
+        }
+
+        .meta-info a:hover {
+            text-decoration: underline;
+            opacity: 0.85;
+        }
+
+        .meta-info .sep {
+            color: #52525b;
+            margin: 0 8px;
+        }
+
+        .role {
+            font-size: 19.5px;
+            font-weight: 500;
+            color: #d4d4d8;
+            line-height: 1.55;
+            margin-bottom: 22px;
+        }
+
+        .role span {
+            color: #ff1e42;
+            font-weight: 600;
+            text-shadow: 0 0 10px rgba(255, 30, 66, 0.3);
+        }
+
+        .bio {
+            font-size: 16.5px;
+            line-height: 1.8;
+            color: #a1a1aa;
+            padding-bottom: 36px;
+            border-bottom: 1px solid rgba(255, 30, 66, 0.4);
+        }
+
+        .section {
+            margin-top: 40px;
+            padding-bottom: 36px;
+            border-bottom: 1px solid #1f1f24;
+        }
+
+        .section:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .section-title {
+            font-size: 13.5px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #39ff14;
+            margin-bottom: 22px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(57, 255, 20, 0.35), transparent);
+        }
+
+        .journey-item {
+            margin-bottom: 26px;
+            padding-left: 18px;
+            border-left: 2px solid #ff1e42;
+        }
+
+        .journey-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .journey-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 4px;
+        }
+
+        .journey-sub {
+            font-size: 14.5px;
+            color: #ff1e42;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .clean-list {
+            list-style: none;
+        }
+
+        .clean-list li {
+            position: relative;
+            padding-left: 18px;
+            font-size: 15.5px;
+            line-height: 1.75;
+            color: #b4b4bd;
+            margin-bottom: 6px;
+        }
+
+        .clean-list li::before {
+            content: "▹";
+            position: absolute;
+            left: 0;
+            color: #39ff14;
+        }
+
+        .clean-list strong {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        /* Clean 2-Column Project Cards Grid */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .project-card {
+            background: rgba(20, 20, 24, 0.85);
+            border: 1px solid #27272a;
+            border-top: 2px solid #39ff14;
+            border-radius: 12px;
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .project-card:nth-child(even) {
+            border-top-color: #ff1e42;
+        }
+
+        .project-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(57, 255, 20, 0.45);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
+        }
+
+        .project-card:nth-child(even):hover {
+            border-color: rgba(255, 30, 66, 0.45);
+        }
+
+        .project-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .project-num {
+            font-family: monospace;
+            font-size: 12px;
+            color: #71717a;
+            letter-spacing: 1px;
+        }
+
+        .update-badge {
+            font-size: 10.5px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: #facc15;
+            background: rgba(250, 204, 21, 0.1);
+            border: 1px solid rgba(250, 204, 21, 0.35);
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+
+        .project-title {
+            font-size: 17.5px;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 8px;
+        }
+
+        .project-desc {
+            font-size: 14px;
+            line-height: 1.65;
+            color: #a1a1aa;
+            margin-bottom: 16px;
+        }
+
+        .project-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .project-tags span {
+            font-size: 11.5px;
+            color: #d4d4d8;
+            background: #141418;
+            border: 1px solid #27272a;
+            padding: 3px 10px;
+            border-radius: 6px;
+        }
+
+        /* Incline Rolling Ball + Spring SHM Simulation */
+        .shm-container {
+            max-width: 820px;
+            width: 100%;
+            margin: 48px auto 0;
+            padding-top: 28px;
+            border-top: 1px solid #1f1f24;
+        }
+
+        .shm-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .shm-label {
+            font-size: 12.5px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.8px;
+            color: #facc15;
+        }
+
+        .shm-controls {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .shm-readout {
+            font-family: monospace;
+            font-size: 13px;
+            color: #a1a1aa;
+            display: flex;
+            gap: 14px;
+        }
+
+        .shm-readout span strong {
+            color: #facc15;
+        }
+
+        .roll-btn {
+            background: rgba(250, 204, 21, 0.1);
+            border: 1px solid rgba(250, 204, 21, 0.5);
+            color: #facc15;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .roll-btn:hover {
+            background: #facc15;
+            color: #0b0b0d;
+        }
+
+        #shmCanvas {
+            width: 100%;
+            height: 220px;
+            display: block;
+            cursor: pointer;
+            touch-action: none;
+        }
+
+        .shm-hint {
+            text-align: center;
+            font-size: 12px;
+            color: #71717a;
+            margin-top: 6px;
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 40px 20px 60px;
+            }
+            .hero-header {
+                flex-direction: column-reverse;
+                align-items: flex-start;
+                gap: 20px;
+            }
+            .photo-wrapper {
+                width: 130px;
+                height: 155px;
+            }
+            .name {
+                font-size: 36px;
+            }
+            .role {
+                font-size: 17px;
+            }
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    {% if is_owner %}
+        <a href="{% url 'admin_panel' %}"
+           style="position: fixed; bottom: 22px; right: 22px; z-index: 999; background: #39ff14; color: #0b0b0d; font-weight: 600; font-size: 13px; padding: 10px 18px; border-radius: 999px; text-decoration: none; box-shadow: 0 8px 24px rgba(57,255,20,0.35);">
+            &#9998; Edit Website
+        </a>
+    {% endif %}
+
+    <main class="content">
+        <span class="welcome-tag">{{ profile.welcome_tag }}</span>
+
+        <div class="hero-header">
+            <div class="hero-info">
+                <h1 class="name">{{ profile.name }}</h1>
+                <div class="meta-info">
+                    {{ profile.location }} <span class="sep">|</span> Age: {{ profile.age }}<br>
+                    Institutional: <a href="mailto:{{ profile.institutional_email }}">{{ profile.institutional_email }}</a>
+                    <span class="sep">|</span>
+                    Personal: <a href="mailto:{{ profile.personal_email }}">{{ profile.personal_email }}</a>
+                    <span class="sep">|</span>
+                    YouTube: <span style="color: #ff1e42; font-weight: 600;">{{ profile.youtube_channel }}</span>
+                </div>
+            </div>
+
+            <div class="photo-wrapper">
+                <img src="{% static 'WEB/aryan.jpg' %}?v=2" alt="{{ profile.name }}" class="profile-photo">
+            </div>
+        </div>
+
+        <p class="role">
+            {{ profile.role_prefix }}
+            <span>{{ profile.institution_highlight }}</span>.
+        </p>
+
+        <p class="bio">{{ profile.bio }}</p>
+
+        <!-- Academic Journey -->
+        <section class="section">
+            <h2 class="section-title">Academic Journey</h2>
+            {% for item in academics %}
+            <div class="journey-item">
+                <div class="journey-title">{{ item.institution }}</div>
+                <div class="journey-sub">{{ item.subtitle }}</div>
+                <ul class="clean-list">
+                    {% for b in item.bullet_list %}
+                        <li>{{ b }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endfor %}
+        </section>
+
+        <!-- Research Experience -->
+        <section class="section">
+            <h2 class="section-title">Research Experience</h2>
+            {% for item in research %}
+            <div class="journey-item">
+                <div class="journey-title">{{ item.title }}</div>
+                <div class="journey-sub">{{ item.institution }}</div>
+                <ul class="clean-list">
+                    {% for b in item.bullet_list %}
+                        <li>{{ b }}</li>
+                    {% endfor %}
+
+                    {% if "Arindam Indra" in item.title or "IIT BHU" in item.institution %}
+                        <li>
+                            <a href="{% static 'WEB/interncertificate.jpg' %}"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               style="color: #39ff14; text-decoration: none; font-weight: 500;">
+                                View Certificate &rarr;
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+            {% endfor %}
+        </section>
+
+        <!-- Skillset -->
+        <section class="section">
+            <h2 class="section-title">Skillset</h2>
+            {% for cat in skills %}
+            <div class="journey-item">
+                <div class="journey-title">{{ cat.category_name }}</div>
+                <ul class="clean-list">
+                    {% for s in cat.skill_list %}
+                        <li>{{ s }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endfor %}
+        </section>
+
+        <!-- Projects -->
+        <section class="section">
+            <h2 class="section-title">Projects</h2>
+            <div class="projects-grid">
+                {% for proj in projects %}
+                <div class="project-card">
+                    <div>
+                        <div class="project-header">
+                            <span class="project-num">PROJECT 0{{ forloop.counter }}</span>
+                            {% if proj.status_badge %}
+                                <span class="update-badge">{{ proj.status_badge }}</span>
+                            {% endif %}
+                        </div>
+                        <h3 class="project-title">{{ proj.title }}</h3>
+                        <p class="project-desc">{{ proj.description }}</p>
+                    </div>
+                    <div class="project-tags">
+                        {% for tag in proj.tag_list %}
+                            <span>{{ tag }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+
+    <!-- Incline Rolling Ball -> Collision -> Spring SHM -->
+    <div class="shm-container">
+        <div class="shm-header">
+            <span class="shm-label">Incline Roll &rarr; Impact &rarr; Damped SHM</span>
+            <div class="shm-controls">
+                <div class="shm-readout">
+                    <span>x = <strong id="posVal">0.00</strong> m</span>
+                    <span>v<sub>box</sub> = <strong id="velVal">0.00</strong> m/s</span>
+                </div>
+                <button type="button" class="roll-btn" id="relaunchBtn">Roll Ball Again</button>
+            </div>
+        </div>
+        <canvas id="shmCanvas"></canvas>
+        <p class="shm-hint">Hover over the box to stretch the spring &bull; Move cursor away to release SHM &bull; Hover/Click the ball to roll again</p>
+    </div>
+
+    <footer style="text-align: center; margin-top: 32px; font-size: 14px; color: #a1a1aa;">
+        <div class="footer-content">
+            <p>Designed and Developed by Aryan Krishnan</p>
+
+            <div style="margin: 15px 0;">
+                <a href="https://github.com/Aryankrishnan18"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   style="color: #39ff14; text-decoration: none; margin: 0 12px;">
+                    GitHub
+                </a>
+
+                <a href="https://www.linkedin.com/in/aryan-krishnan-2698b5355/"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   style="color: #39ff14; text-decoration: none; margin: 0 12px;">
+                    LinkedIn
+                </a>
+            </div>
+
+            &copy; 2026 Aryan Krishnan. All rights reserved.
+        </div>
+    </footer>
+
+    <!-- Incline Rolling Ball + Spring SHM Script -->
+    <script>
+        (() => {
+            const canvas = document.getElementById('shmCanvas');
+            const ctx = canvas.getContext('2d');
+            const posEl = document.getElementById('posVal');
+            const velEl = document.getElementById('velVal');
+            const relaunchBtn = document.getElementById('relaunchBtn');
+
+            const dpr = window.devicePixelRatio || 1;
+            let width = 820;
+            let height = 220;
+
+            // Layout geometry
+            const groundY = 178;
+            let rampTopX = 36;
+            let rampTopY = 56;
+            let rampEndX = 215;
+
+            // Mass-Spring system on the right (Wall on right, Box attached to left of spring)
+            let wallX = 770;
+            let eqBoxRight = 560; // Equilibrium right edge of box
+            const boxW = 66;
+            const boxH = 60;
+            const pxPerMeter = 36;
+
+            // Physics constants
+            const g = 520;         // Effective gravity in px/s^2
+            const k = 75;          // Spring constant
+            const boxMass = 10;    // Mass of block
+            const ballMass = 6;    // Mass of rolling sphere
+            const damping = 7.0;   // Damping coefficient
+
+            // Box SHM state
+            let x = 0;             // Displacement from equilibrium (meters; + is right/compression, - is left/stretch)
+            let v = 0;             // Velocity (m/s)
+            let isHoverGrabbed = false;
+            let grabOffsetX = 0;
+
+            // Rolling Ball state
+            const ballR = 16;
+            let ballS = 0;         // Distance along incline (px)
+            let ballFlatX = 0;     // X on flat track after ramp
+            let ballVel = 0;       // Speed (px/s)
+            let ballAngle = 0;     // Rotation angle for rolling visual
+            let ballPhase = 'ramp'; // 'ramp' | 'flat' | 'rebound' | 'settled'
+
+            function getRampMetrics() {
+                const dx = rampEndX - rampTopX;
+                const dy = groundY - rampTopY;
+                const len = Math.hypot(dx, dy);
+                const theta = Math.atan2(dy, dx);
+                return { dx, dy, len, theta };
+            }
+
+            function launchBall() {
+                ballS = 14;
+                ballVel = 0;
+                ballAngle = 0;
+                ballPhase = 'ramp';
+            }
+
+            function resize() {
+                const rect = canvas.getBoundingClientRect();
+                width = rect.width;
+                height = rect.height;
+                canvas.width = width * dpr;
+                canvas.height = height * dpr;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                rampTopX = 28;
+                rampEndX = Math.max(150, width * 0.26);
+                wallX = width - 32;
+                eqBoxRight = Math.max(rampEndX + boxW + 170, width * 0.68);
+            }
+
+            // Draw helical spring between box right face and right wall (Black & Yellow)
+            function drawHelicalSpring(startX, endX, centerY) {
+                const coils = 13;
+                const radiusY = 13;
+                const lead = 12;
+                const coilStart = startX + lead;
+                const coilEnd = endX - lead;
+                const span = Math.max(18, coilEnd - coilStart);
+
+                // Dark metallic black at rest -> Bright yellow when compressed or stretched
+                const strain = Math.min(1, Math.abs(x * pxPerMeter) / 130);
+                const r = Math.round(82 + (250 - 82) * strain);
+                const gCol = Math.round(82 + (204 - 82) * strain);
+                const b = Math.round(91 + (21 - 91) * strain);
+                const strokeColor = `rgb(${r}, ${gCol}, ${b})`;
+
+                ctx.save();
+                ctx.strokeStyle = strokeColor;
+                ctx.shadowColor = strain > 0.08 ? 'rgba(250, 204, 21, 0.5)' : 'rgba(0, 0, 0, 0.8)';
+                ctx.shadowBlur = strain > 0.08 ? 10 : 3;
+                ctx.lineWidth = 2.5;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+
+                ctx.beginPath();
+                ctx.moveTo(startX, centerY);
+                ctx.lineTo(coilStart, centerY);
+
+                const steps = coils * 22;
+                for (let i = 0; i <= steps; i++) {
+                    const t = i / steps;
+                    const angle = t * coils * Math.PI * 2;
+                    const loopAdvance = (span / coils) * 0.36;
+                    const px = coilStart + t * span - Math.sin(angle) * loopAdvance;
+                    const py = centerY - Math.sin(angle) * radiusY;
+                    ctx.lineTo(px, py);
+                }
+
+                ctx.lineTo(endX, centerY);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            function getBallScreenPos() {
+                const { theta } = getRampMetrics();
+                if (ballPhase === 'ramp') {
+                    // Center sits radius distance perpendicular above ramp surface
+                    const cx = rampTopX + Math.cos(theta) * ballS + Math.sin(theta) * ballR;
+                    const cy = rampTopY + Math.sin(theta) * ballS - Math.cos(theta) * ballR;
+                    return { x: cx, y: cy };
+                }
+                return { x: ballFlatX, y: groundY - ballR };
+            }
+
+            function drawScene() {
+                ctx.clearRect(0, 0, width, height);
+
+                const boxRight = eqBoxRight + x * pxPerMeter;
+                const boxLeft = boxRight - boxW;
+                const boxTop = groundY - boxH;
+                const springY = groundY - boxH / 2;
+
+                // 1. Slant Ramp Wedge
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(rampTopX, rampTopY);
+                ctx.lineTo(rampEndX, groundY);
+                ctx.lineTo(rampTopX, groundY);
+                ctx.closePath();
+                ctx.fillStyle = '#141418';
+                ctx.fill();
+
+                // Top slant edge
+                ctx.strokeStyle = '#facc15';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(rampTopX, rampTopY);
+                ctx.lineTo(rampEndX, groundY);
+                ctx.stroke();
+                ctx.restore();
+
+                // 2. Horizontal Track Floor
+                ctx.strokeStyle = '#3f3f46';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(rampTopX, groundY);
+                ctx.lineTo(wallX + 10, groundY);
+                ctx.stroke();
+
+                // Equilibrium tick (x = 0)
+                ctx.strokeStyle = '#facc15';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.moveTo(eqBoxRight, groundY);
+                ctx.lineTo(eqBoxRight, groundY + 10);
+                ctx.stroke();
+
+                ctx.fillStyle = '#facc15';
+                ctx.font = '11px monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('x = 0', eqBoxRight, groundY + 23);
+
+                // 3. Fixed Right Wall
+                ctx.strokeStyle = '#d4d4d8';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(wallX, 82);
+                ctx.lineTo(wallX, groundY + 6);
+                ctx.stroke();
+
+                ctx.strokeStyle = '#52525b';
+                ctx.lineWidth = 1.6;
+                for (let hy = 88; hy <= groundY + 2; hy += 11) {
+                    ctx.beginPath();
+                    ctx.moveTo(wallX, hy);
+                    ctx.lineTo(wallX + 11, hy + 10);
+                    ctx.stroke();
+                }
+
+                // 4. Helical Spring (Black & Yellow)
+                drawHelicalSpring(boxRight, wallX, springY);
+
+                // 5. Mass Box (Matte Black + Yellow border)
+                ctx.save();
+                ctx.fillStyle = '#121215';
+                ctx.strokeStyle = isHoverGrabbed ? '#fde047' : '#facc15';
+                ctx.shadowColor = isHoverGrabbed ? 'rgba(250, 204, 21, 0.55)' : 'rgba(250, 204, 21, 0.18)';
+                ctx.shadowBlur = isHoverGrabbed ? 18 : 8;
+                ctx.lineWidth = 2.2;
+
+                ctx.beginPath();
+                ctx.roundRect(boxLeft, boxTop, boxW, boxH, 6);
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+
+                ctx.fillStyle = '#facc15';
+                ctx.font = '600 12.5px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('m = 10kg', boxLeft + boxW / 2, boxTop + boxH / 2 + 4);
+
+                // 6. Rolling Ball (Crimson Red & Matte Black sphere with rotation stripes)
+                const bPos = getBallScreenPos();
+                ctx.save();
+                ctx.translate(bPos.x, bPos.y);
+                ctx.rotate(ballAngle);
+
+                ctx.beginPath();
+                ctx.arc(0, 0, ballR, 0, Math.PI * 2);
+                ctx.fillStyle = '#ff1e42';
+                ctx.shadowColor = 'rgba(255, 30, 66, 0.45)';
+                ctx.shadowBlur = 12;
+                ctx.fill();
+
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#0b0b0d';
+                ctx.stroke();
+
+                // Crosshair lines so rolling rotation is clearly visible
+                ctx.beginPath();
+                ctx.moveTo(-ballR + 2, 0);
+                ctx.lineTo(ballR - 2, 0);
+                ctx.moveTo(0, -ballR + 2);
+                ctx.lineTo(0, ballR - 2);
+                ctx.strokeStyle = 'rgba(11, 11, 13, 0.75)';
+                ctx.lineWidth = 1.8;
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            let lastTime = performance.now();
+
+            function step(now) {
+                const dt = Math.min(0.032, (now - lastTime) / 1000);
+                lastTime = now;
+
+                const boxRight = eqBoxRight + x * pxPerMeter;
+                const boxLeft = boxRight - boxW;
+                const { len, theta } = getRampMetrics();
+
+                // --- Update Rolling Ball ---
+                if (ballPhase === 'ramp') {
+                    // Solid sphere rolling without slipping: a = (5/7) * g * sin(theta)
+                    const accRamp = (5 / 7) * g * Math.sin(theta);
+                    ballVel += accRamp * dt;
+                    ballS += ballVel * dt;
+                    ballAngle += (ballVel * dt) / ballR;
+
+                    if (ballS >= len) {
+                        ballPhase = 'flat';
+                        ballFlatX = rampEndX;
+                    }
+                } else if (ballPhase === 'flat') {
+                    // Slight rolling friction on flat surface
+                    ballVel *= Math.pow(0.96, dt * 60);
+                    ballFlatX += ballVel * dt;
+                    ballAngle += (ballVel * dt) / ballR;
+
+                    // Elastic collision check with box left face
+                    if (ballFlatX + ballR >= boxLeft) {
+                        ballFlatX = boxLeft - ballR;
+                        const u1 = ballVel;
+                        const u2 = v * pxPerMeter;
+                        const e = 0.85;
+
+                        const v1 = (ballMass * u1 + boxMass * u2 - boxMass * e * (u1 - u2)) / (ballMass + boxMass);
+                        const v2 = (ballMass * u1 + boxMass * u2 + ballMass * e * (u1 - u2)) / (ballMass + boxMass);
+
+                        ballVel = v1;
+                        if (!isHoverGrabbed) {
+                            v = v2 / pxPerMeter;
+                        }
+                        ballPhase = 'rebound';
+                    }
+                } else if (ballPhase === 'rebound') {
+                    ballVel *= Math.pow(0.94, dt * 60);
+                    ballFlatX += ballVel * dt;
+                    ballAngle += (ballVel * dt) / ballR;
+
+                    // Prevent ball from overlapping box if box oscillates left
+                    if (ballFlatX + ballR > boxLeft) {
+                        ballFlatX = boxLeft - ballR;
+                        if (ballVel > v * pxPerMeter) {
+                            ballVel = v * pxPerMeter - 20;
+                        }
+                    }
+
+                    // Keep ball on flat track after ramp end
+                    if (ballFlatX < rampEndX + ballR) {
+                        ballFlatX = rampEndX + ballR;
+                        ballVel = Math.abs(ballVel) * 0.4;
+                    }
+
+                    if (Math.abs(ballVel) < 4) {
+                        ballVel = 0;
+                        ballPhase = 'settled';
+                    }
+                }
+
+                // --- Update Box Damped SHM ---
+                if (!isHoverGrabbed) {
+                    const acc = (-k * x - damping * v) / boxMass;
+                    v += acc * dt;
+                    x += v * dt;
+
+                    // Clamp so box doesn't crush spring into wall or hit ramp
+                    const maxCompression = (wallX - eqBoxRight - 42) / pxPerMeter;
+                    const maxStretch = -(eqBoxRight - rampEndX - boxW - 24) / pxPerMeter;
+                    if (x > maxCompression) {
+                        x = maxCompression;
+                        v = 0;
+                    } else if (x < maxStretch) {
+                        x = maxStretch;
+                        v = 0;
+                    }
+                }
+
+                posEl.textContent = x.toFixed(2);
+                velEl.textContent = v.toFixed(2);
+
+                drawScene();
+                requestAnimationFrame(step);
+            }
+
+            // Pointer interactions (Hover box to stretch/compress, click/hover ball to relaunch)
+            function getPointerPos(e) {
+                const rect = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return {
+                    px: clientX - rect.left,
+                    py: clientY - rect.top
+                };
+            }
+
+            canvas.addEventListener('pointermove', (e) => {
+                const { px, py } = getPointerPos(e);
+                const boxRight = eqBoxRight + x * pxPerMeter;
+                const boxLeft = boxRight - boxW;
+                const boxTop = groundY - boxH;
+
+                const overBox = px >= boxLeft - 8 && px <= boxRight + 8 && py >= boxTop - 8 && py <= groundY + 4;
+
+                if (overBox && !isHoverGrabbed) {
+                    isHoverGrabbed = true;
+                    grabOffsetX = px - boxRight;
+                    v = 0;
+                }
+
+                if (isHoverGrabbed) {
+                    // Release if cursor leaves vertical band of the box
+                    if (py < boxTop - 24 || py > groundY + 18) {
+                        isHoverGrabbed = false;
+                        return;
+                    }
+                    const targetRight = px - grabOffsetX;
+                    const minRight = rampEndX + boxW + 28;
+                    const maxRight = wallX - 44;
+                    const clampedRight = Math.max(minRight, Math.min(maxRight, targetRight));
+                    x = (clampedRight - eqBoxRight) / pxPerMeter;
+                    v = 0;
+                }
+            });
+
+            canvas.addEventListener('pointerleave', () => {
+                isHoverGrabbed = false;
+            });
+
+            canvas.addEventListener('click', (e) => {
+                const { px, py } = getPointerPos(e);
+                const bPos = getBallScreenPos();
+                if (Math.hypot(px - bPos.x, py - bPos.y) <= ballR + 18) {
+                    launchBall();
+                }
+            });
+
+            relaunchBtn.addEventListener('click', launchBall);
+            window.addEventListener('resize', resize);
+
+            resize();
+            launchBall();
+            requestAnimationFrame(step);
+        })();
+    </script>
+</body>
+</html>

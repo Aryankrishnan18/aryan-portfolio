@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner Login | Aryan Krishnan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0b0b0d;
+            color: #e4e4e7;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            border-top: 4px solid #39ff14;
+        }
+        .login-card {
+            width: 100%;
+            max-width: 400px;
+            background: #141418;
+            border: 1px solid #27272a;
+            border-radius: 14px;
+            padding: 32px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
+        }
+        .badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: #39ff14;
+            margin-bottom: 10px;
+        }
+        h1 { font-size: 24px; color: #fff; margin-bottom: 20px; }
+        label { display: block; font-size: 13px; color: #a1a1aa; margin-bottom: 6px; }
+        input {
+            width: 100%;
+            padding: 11px 14px;
+            margin-bottom: 16px;
+            background: #0b0b0d;
+            border: 1px solid #27272a;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+        }
+        input:focus { outline: none; border-color: #39ff14; }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #39ff14;
+            color: #0b0b0d;
+            font-weight: 600;
+            font-size: 14.5px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        button:hover { opacity: 0.9; }
+        .error {
+            background: rgba(255, 30, 66, 0.12);
+            border: 1px solid #ff1e42;
+            color: #ff1e42;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 16px;
+        }
+        .back { display: block; text-align: center; margin-top: 16px; font-size: 13px; color: #71717a; text-decoration: none; }
+        .back:hover { color: #fff; }
+    </style>
+</head>
+<body>
+    <form method="POST" class="login-card">
+        {% csrf_token %}
+        <span class="badge">Restricted Access</span>
+        <h1>Website Owner Login</h1>
+
+        {% for message in messages %}
+            <div class="error">{{ message }}</div>
+        {% endfor %}
+
+        <label for="email">Authorized Email ID</label>
+        <input type="email" id="email" name="email" placeholder="ak24ms070@iiserkol.ac.in" required>
+
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="••••••••" required>
+
+        <button type="submit">Unlock Admin Panel</button>
+        <a href="{% url 'home' %}" class="back">&larr; Back to Portfolio</a>
+    </form>
+</body>
+</html>

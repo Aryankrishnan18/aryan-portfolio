@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | Aryan Krishnan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0b0b0d;
+            color: #e4e4e7;
+            border-top: 4px solid #39ff14;
+            padding: 28px 20px 80px;
+        }
+        .container { max-width: 920px; margin: 0 auto; }
+
+        /* Top Bar */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #1f1f24;
+            margin-bottom: 24px;
+        }
+        .topbar h1 { font-size: 22px; color: #fff; }
+        .topbar h1 span { color: #39ff14; }
+        .top-actions { display: flex; gap: 10px; }
+        .btn {
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            border: 1px solid transparent;
+            transition: 0.2s;
+        }
+        .btn-green { background: #39ff14; color: #0b0b0d; }
+        .btn-green:hover { opacity: 0.9; }
+        .btn-outline { background: #141418; color: #e4e4e7; border-color: #27272a; }
+        .btn-outline:hover { border-color: #39ff14; }
+        .btn-red { background: rgba(255, 30, 66, 0.12); color: #ff1e42; border-color: rgba(255, 30, 66, 0.4); }
+        .btn-red:hover { background: #ff1e42; color: #fff; }
+
+        /* Toast */
+        .toast {
+            background: rgba(57, 255, 20, 0.12);
+            border: 1px solid #39ff14;
+            color: #39ff14;
+            padding: 10px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 13.5px;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+        .tab-btn {
+            background: #141418;
+            border: 1px solid #27272a;
+            color: #a1a1aa;
+            padding: 9px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .tab-btn.active {
+            background: rgba(57, 255, 20, 0.12);
+            border-color: #39ff14;
+            color: #39ff14;
+        }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        /* Cards & Forms */
+        .card {
+            background: #141418;
+            border: 1px solid #27272a;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 18px;
+        }
+        .card.new-card { border-style: dashed; border-color: #39ff14; }
+        .card-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .card-head h3 { font-size: 15px; color: #fff; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        label { display: block; font-size: 12px; color: #a1a1aa; margin-bottom: 5px; }
+        input, textarea {
+            width: 100%;
+            background: #0b0b0d;
+            border: 1px solid #27272a;
+            border-radius: 8px;
+            padding: 10px 12px;
+            color: #fff;
+            font-family: inherit;
+            font-size: 13.5px;
+            margin-bottom: 12px;
+        }
+        input:focus, textarea:focus { outline: none; border-color: #39ff14; }
+        textarea { min-height: 75px; resize: vertical; }
+        .form-footer { display: flex; justify-content: flex-end; gap: 10px; }
+
+        @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="topbar">
+        <div>
+            <h1>Portfolio <span>Admin Studio</span></h1>
+            <p style="font-size: 12.5px; color: #71717a;">Logged in as {{ request.user.email }}</p>
+        </div>
+        <div class="top-actions">
+            <a href="{% url 'home' %}" class="btn btn-outline" target="_blank">View Live Site &nearr;</a>
+            <a href="{% url 'owner_logout' %}" class="btn btn-red">Logout</a>
+        </div>
+    </div>
+
+    {% for message in messages %}
+        <div class="toast">{{ message }}</div>
+    {% endfor %}
+
+    <!-- Interactive Section Tabs -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="openTab(event, 'tab-profile')">Profile &amp; Bio</button>
+        <button class="tab-btn" onclick="openTab(event, 'tab-academics')">Academic Journey ({{ academics.count }})</button>
+        <button class="tab-btn" onclick="openTab(event, 'tab-research')">Research ({{ research.count }})</button>
+        <button class="tab-btn" onclick="openTab(event, 'tab-skills')">Skillset ({{ skills.count }})</button>
+        <button class="tab-btn" onclick="openTab(event, 'tab-projects')">Projects ({{ projects.count }})</button>
+    </div>
+
+    <!-- TAB 1: PROFILE -->
+    <div id="tab-profile" class="tab-panel active">
+        <form method="POST" class="card">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="update_profile">
+            <div class="grid-2">
+                <div>
+                    <label>Full Name</label>
+                    <input type="text" name="name" value="{{ profile.name }}">
+                </div>
+                <div>
+                    <label>Welcome Pill Tag</label>
+                    <input type="text" name="welcome_tag" value="{{ profile.welcome_tag }}">
+                </div>
+                <div>
+                    <label>Location</label>
+                    <input type="text" name="location" value="{{ profile.location }}">
+                </div>
+                <div>
+                    <label>Age</label>
+                    <input type="number" name="age" value="{{ profile.age }}">
+                </div>
+                <div>
+                    <label>Institutional Email</label>
+                    <input type="email" name="institutional_email" value="{{ profile.institutional_email }}">
+                </div>
+                <div>
+                    <label>Personal Email</label>
+                    <input type="email" name="personal_email" value="{{ profile.personal_email }}">
+                </div>
+                <div>
+                    <label>YouTube Channel</label>
+                    <input type="text" name="youtube_channel" value="{{ profile.youtube_channel }}">
+                </div>
+                <div>
+                    <label>Highlighted Institution</label>
+                    <input type="text" name="institution_highlight" value="{{ profile.institution_highlight }}">
+                </div>
+                <div>
+                    <label>GitHub URL</label>
+                    <input type="url" name="github_url" value="{{ profile.github_url }}">
+                </div>
+                <div>
+                    <label>LinkedIn URL</label>
+                    <input type="url" name="linkedin_url" value="{{ profile.linkedin_url }}">
+                </div>
+            </div>
+            <label>Role Intro Line</label>
+            <input type="text" name="role_prefix" value="{{ profile.role_prefix }}">
+            <label>Bio Paragraph</label>
+            <textarea name="bio">{{ profile.bio }}</textarea>
+            <div class="form-footer">
+                <button type="submit" class="btn btn-green">Save Profile Changes</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- TAB 2: ACADEMICS -->
+    <div id="tab-academics" class="tab-panel">
+        <form method="POST" class="card new-card">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="save_academic">
+            <div class="card-head"><h3>+ Add Academic Entry</h3></div>
+            <div class="grid-2">
+                <div>
+                    <label>Institution Name</label>
+                    <input type="text" name="institution" placeholder="e.g. IISER Kolkata" required>
+                </div>
+                <div>
+                    <label>Degree / Subtitle</label>
+                    <input type="text" name="subtitle" placeholder="e.g. BS–MS Dual Degree • Mohanpur" required>
+                </div>
+            </div>
+            <label>Bullet Points (one per line)</label>
+            <textarea name="bullets" placeholder="Semester 4 SGPA: 9.10"></textarea>
+            <div class="form-footer">
+                <button type="submit" class="btn btn-green">Add Entry</button>
+            </div>
+        </form>
+
+        {% for item in academics %}
+        <div class="card">
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="save_academic">
+                <input type="hidden" name="item_id" value="{{ item.id }}">
+                <div class="grid-2">
+                    <div>
+                        <label>Institution Name</label>
+                        <input type="text" name="institution" value="{{ item.institution }}">
+                    </div>
+                    <div>
+                        <label>Subtitle</label>
+                        <input type="text" name="subtitle" value="{{ item.subtitle }}">
+                    </div>
+                </div>
+                <label>Bullet Points (one per line)</label>
+                <textarea name="bullets">{{ item.bullets }}</textarea>
+                <div class="form-footer">
+                    <button type="submit" class="btn btn-green">Update</button>
+                </div>
+            </form>
+            <form method="POST" style="margin-top: 8px;" onsubmit="return confirm('Delete this entry?');">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="delete_academic">
+                <input type="hidden" name="item_id" value="{{ item.id }}">
+                <button type="submit" class="btn btn-red">Remove</button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- TAB 3: RESEARCH -->
+    <div id="tab-research" class="tab-panel">
+        <form method="POST" class="card new-card">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="save_research">
+            <div class="card-head"><h3>+ Add Research Experience</h3></div>
+            <div class="grid-2">
+                <div>
+                    <label>Role &amp; Supervisor</label>
+                    <input type="text" name="title" placeholder="Project Student — Supervisor: Prof. X" required>
+                </div>
+                <div>
+                    <label>Institution</label>
+                    <input type="text" name="institution" placeholder="IISER Kolkata" required>
+                </div>
+            </div>
+            <label>Details (one bullet per line)</label>
+            <textarea name="bullets"></textarea>
+            <div class="form-footer">
+                <button type="submit" class="btn btn-green">Add Research</button>
+            </div>
+        </form>
+
+        {% for item in research %}
+        <div class="card">
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="save_research">
+                <input type="hidden" name="item_id" value="{{ item.id }}">
+                <div class="grid-2">
+                    <div>
+                        <label>Role &amp; Supervisor</label>
+                        <input type="text" name="title" value="{{ item.title }}">
+                    </div>
+                    <div>
+                        <label>Institution</label>
+                        <input type="text" name="institution" value="{{ item.institution }}">
+                    </div>
+                </div>
+                <label>Details (one bullet per line)</label>
+                <textarea name="bullets">{{ item.bullets }}</textarea>
+                <div class="form-footer">
+                    <button type="submit" class="btn btn-green">Update</button>
+                </div>
+            </form>
+            <form method="POST" style="margin-top: 8px;" onsubmit="return confirm('Delete this research entry?');">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="delete_research">
+                <input type="hidden" name="item_id" value="{{ item.id }}">
+                <button type="submit" class="btn btn-red">Remove</button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- TAB 4: SKILLSET -->
+    <div id="tab-skills" class="tab-panel">
+        <form method="POST" class="card new-card">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="save_skill">
+            <div class="card-head"><h3>+ Add Skill Category</h3></div>
+            <label>Category Name</label>
+            <input type="text" name="category_name" placeholder="e.g. Computational Chemistry" required>
+            <label>Skills (one per line)</label>
+            <textarea name="skills" placeholder="ORCA&#10;VASP&#10;Python"></textarea>
+            <div class="form-footer">
+                <button type="submit" class="btn btn-green">Add Category</button>
+            </div>
+        </form>
+
+        {% for item in skills %}
+        <div class="card">
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="save_skill">
+                <input type="hidden" name="item_id" value="{{ item.id }}">
+                <label>Category Name</label>
+                <input type="text" name="category_name" value="{{ item.category_name }}">
+                <label>Skills (one per line)</label>
+                <textarea name="skills">{{ item.skills }}</textarea>
+                <div class="form-footer">
+                    <button type="submit" class="btn btn-green">Update</button>
+                </div>
+            </form>
+            <form method="POST" style="margin-top: 8px;" onsubmit="return confirm('Delete this skill category?');">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="delete_skill">
+                <input type="hidden" name="item_id" value="{{ item.id }}">
+                <button type="submit" class="btn btn-red">Remove</button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- TAB 5: PROJECTS -->
+    <div id="tab-projects" class="tab-panel">
+        <form method="POST" class="card new-card">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="save_project">
+            <div class="card-head"><h3>+ Add New Project Card</h3></div>
+            <div class="grid-2">
+                <div>
+                    <label>Project Title</label>
+                    <input type="text" name="title" placeholder="e.g. POM Catalyst Simulator" required>
+                </div>
+                <div>
+                    <label>Status Badge</label>
+                    <input type="text" name="status_badge" value="Completed">
+                </div>
+            </div>
+            <label>Short Description</label>
+            <textarea name="description" placeholder="1–2 line summary of the project..."></textarea>
+            <div class="grid-2">
+                <div>
+                    <label>Tags (comma separated)</label>
+                    <input type="text" name="tags" placeholder="Python, Django, Gaussian">
+                </div>
+                <div>
+                    <label>GitHub / Project Link (optional)</label>
+                    <input type="url" name="github_link" placeholder="https://github.com/...">
+                </div>
+            </div>
+            <div class="form-footer">
+                <button type="submit" class="btn btn-green">Add Project</button>
+            </div>
+        </form>
+
+        {% for item in projects %}
+        <div class="card">
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="save_project">
+                <input type="hidden" name="item_id" value="{{ item.id }}">
+                <div class="grid-2">
+                    <div>
+                        <label>Project Title</label>
+                        <input type="text" name="title" value="{{ item.title }}">
+                    </div>
+                    <div>
+                        <label>Status Badge</label>
+                        <input type="text" name="status_badge" value="{{ item.status_badge }}">
+                    </div>
+                </div>
+                <label>Description</label>
+                <textarea name="description">{{ item.description }}</textarea>
+                <div class="grid-2">
+                    <div>
+                        <label>Tags (comma separated)</label>
+                        <input type="text" name="tags" value="{{ item.tags }}">
+                    </div>
+                    <div>
+                        <label>GitHub / Project Link</label>
+                        <input type="url" name="github_link" value="{{ item.github_link }}">
+                    </div>
+                </div>
+                <div class="form-footer">
+                    <button type="submit" class="btn btn-green">Update Project</button>
+                </div>
+            </form>
+            <form method="POST" style="margin-top: 8px;" onsubmit="return confirm('Delete this project?');">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="delete_project">
+                <input type="hidden" name="item_id" value="{{ item.id }}">
+                <button type="submit" class="btn btn-red">Remove</button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    function openTab(evt, tabId) {
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        evt.currentTarget.classList.add('active');
+    }
+</script>
+</body>
+</html>
